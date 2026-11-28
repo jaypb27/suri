@@ -140,6 +140,33 @@ table.cl td,table.cl th{padding:4px 7px;font-size:12px} table.cl td{height:22px}
 .sign div p{margin:0;font-size:12px;color:var(--muted)}
 .sign div b{display:block;margin-top:30px;border-bottom:1px solid var(--ink);text-transform:uppercase;font-size:13px;min-height:21px}
 .rhead{text-align:center;display:none;margin-bottom:12px;font-size:12px;line-height:1.35}
+.rh{display:flex;justify-content:center;align-items:center;gap:22px}
+.rh>div{min-width:250px}
+.rh img{width:74px;height:74px;object-fit:contain;flex:none} .rh i{display:none}
+.rt{margin-top:10px}
+.seals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sealbox{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.sp{width:76px;height:76px;flex:none;border-radius:10px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.sp img{max-width:100%;max-height:100%} .sp span{font-size:11px;color:var(--muted);text-align:center}
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;background:#8a7a5a}
+.medal.m1{background:#B8902F}.medal.m2{background:#8C96A6}.medal.m3{background:#A0643A}
+.cert{position:relative;width:297mm;height:209mm;box-sizing:border-box;padding:17mm 26mm 21mm;page-break-after:always;break-after:page;overflow:hidden;background:#fff;color:#17233A;text-align:center;font-family:'Plus Jakarta Sans',Arial,sans-serif;display:flex;flex-direction:column}
+.cert:last-child{page-break-after:auto;break-after:auto}
+.cert .frame{position:absolute;inset:0;width:100%;height:100%}
+.cert .wm{position:absolute;left:50%;top:54%;width:120mm;height:120mm;transform:translate(-50%,-50%);object-fit:contain;opacity:.07}
+.cert>*:not(.frame):not(.wm){position:relative}
+.cert .ch{display:flex;justify-content:center;align-items:center;gap:7mm;font-size:11.5pt;line-height:1.35}
+.cert .ch>div{min-width:78mm}
+.cert .ch img{width:26mm;height:26mm;object-fit:contain;flex:none} .cert .ch i{display:none} .cert .sch{font-size:13.5pt}
+.cert h1{font:700 38pt/1.05 'Fraunces',Georgia,serif;letter-spacing:.04em;text-transform:uppercase;margin:8mm 0 3mm;color:#17233A}
+.cert .lead2{font-size:14pt;margin:0;color:#55607A;font-style:italic}
+.cert .nm{font:700 36pt/1.15 'Fraunces',Georgia,serif;color:#B8302A;margin:5mm auto 3mm;padding:0 6mm 2.5mm;border-bottom:.6mm solid #B8902F;min-width:160mm;align-self:center}
+.cert .why{font-size:14.5pt;line-height:1.55;max-width:225mm;margin:3mm auto 0}
+.cert .given{font-size:13pt;font-style:italic;margin:4mm 0 0;color:#55607A}
+.cert .sgs{margin-top:auto;display:grid;grid-template-columns:1fr 28mm 1fr;align-items:end;gap:16mm;padding:0 6mm}
+.cert .sg{border-top:.35mm solid #17233A;padding-top:1.5mm;font-size:11pt;line-height:1.3} .cert .sg b{display:block;text-transform:uppercase;font-size:12pt}
+.cert .medalbig svg{width:28mm;height:34mm;display:block;margin:0 auto}
+.cert .cf{position:absolute !important;left:0;right:0;bottom:13mm;font-size:7.5pt;color:#8a93a6}
 .rhead b{font-size:14px}
 #printArea{display:none}
 @media print{
@@ -147,6 +174,7 @@ table.cl td,table.cl th{padding:4px 7px;font-size:12px} table.cl td{height:22px}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block}
   #printArea .rhead{display:block}
+  #printArea .cert{margin:0}
   #printArea .noprint{display:none!important}
   #printArea .card{border:0;padding:0;box-shadow:none;margin-bottom:10px;background:#fff}
   #printArea table{font-size:10.5px} #printArea th,#printArea td{border-color:#555;padding:3px 5px}
@@ -494,8 +522,9 @@ function drawExam(){
       <button class="${S.tab==='scan'?'on':''}" onclick="setTab('scan')">📷 Scan</button>
       <button class="${S.tab==='results'?'on':''}" onclick="setTab('results')">📋 Results (${S.results.length})</button>
       <button class="${S.tab==='report'?'on':''}" onclick="setTab('report')">📊 Item analysis &amp; interventions</button>
+      <button class="${S.tab==='awards'?'on':''}" onclick="setTab('awards')">🏆 Awards</button>
     </div><div id="tab"></div>`;
-  ({scan:drawScan,results:drawResults,report:drawReport})[S.tab]();
+  ({scan:drawScan,results:drawResults,report:drawReport,awards:drawAwards})[S.tab]();
 }
 function setTab(t){stopCam();S.review=null;S.tab=t;drawExam();}
 async function delExam(){if(!confirm('Delete this exam and all its scanned results?'))return;const id=E.id;touch(E).deleted=1;DB.results.forEach(r=>{if(r.examId===id)touch(r).deleted=1;});E=null;persist();toast('Exam deleted.');home();}
@@ -624,6 +653,11 @@ function sheetSVG(X){
   L.items.forEach((row,i)=>{T.push(tx(L.num[i].x,L.num[i].y+1.1*k,3.2*k,i+1,'end','700'));row.forEach((b,o)=>T.push(bub(b,L.r,LET[o],k)));});
   T.push(tx(105,285.6,2.3,`${APP.name} · ${APP.tagline} · Developed by ${APP.by}, ${APP.school}`,'middle','400','#777'));
   return `<svg class="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" font-family="Arial,Helvetica,sans-serif">${T.join('')}</svg>`;
+}
+function offHead(title,sub){
+  const st=S.settings,seal=k=>st[k]?`<img src="${st[k]}" alt="">`:'<i></i>';
+  return `<div class="rhead"><div class="rh">${seal('sealDeped')}<div>Republic of the Philippines<br><b>Department of Education</b><br>${esc(st.region)}${st.region&&st.division?'<br>':''}${esc(st.division)}${st.region||st.division?'<br>':''}<b>${esc(st.school)}</b></div>${seal('sealSchool')}</div>
+    <div class="rt"><b>${title}</b><br>${sub}</div></div>`;
 }
 function doPrint(html,page){
   let st=$('#pageStyle');if(!st){st=document.createElement('style');st.id='pageStyle';document.head.appendChild(st);}
@@ -845,8 +879,7 @@ function drawReport(){
   $('#tab').innerHTML=`
   <div class="row noprint" style="margin-bottom:12px">${secFilter()}<button class="btn dark" onclick="printReport()">🖨 Print report</button><button class="btn" onclick="exportReport()">Export to Google Sheet</button></div>
   <div id="report">
-    <div class="rhead">Republic of the Philippines<br><b>Department of Education</b><br>${esc(st.region)}${st.region&&st.division?'<br>':''}${esc(st.division)}<br><b>${esc(st.school)}</b><br><br>
-      <b>ITEM ANALYSIS AND LEAST LEARNED COMPETENCIES REPORT</b><br>${esc(E.title)} · S.Y. ${esc(syOf(E))}</div>
+    ${offHead('ITEM ANALYSIS AND LEAST LEARNED COMPETENCIES REPORT',esc(E.title)+' · S.Y. '+esc(syOf(E)))}
     <div class="card"><table><tr><th>Subject</th><td>${esc(E.subject)}</td><th>Grade / Section</th><td>${esc(E.grade)} · ${esc(S.fsec||'All sections')}</td></tr>
       <tr><th>Teacher</th><td>${esc(E.teacher)}</td><th>Date of exam</th><td>${fmtDate(E.date)}</td></tr></table>
       <div class="stats" style="margin-top:12px">
@@ -898,6 +931,68 @@ async function exportReport(){
   $('#tab').insertAdjacentHTML('afterbegin',`<p><span class="pill g">Report exported.</span> <a href="${esc(url)}" target="_blank">Open it in Google Sheets ↗</a></p>`);
 }
 
+/* ------------------------------ Awards ------------------------------ */
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+function awCfg(){
+  const st=S.settings;E.award=Object.assign({scope:'section',top:3,title:'Certificate of Recognition',showScore:true,date:new Date().toISOString().slice(0,10),
+    s1:E.teacher||'',t1:'Subject Teacher',s2:st.principal||'',t2:st.principalTitle||'School Principal',off:{}},E.award||{});return E.award;
+}
+function awSet(k,v){const a=awCfg();a[k]=v;touch(E);persist(true);drawAwards();}
+function awardees(){
+  const a=awCfg(),groups={};
+  S.results.forEach(r=>{const g=a.scope==='section'?(r.section||'(No section)'):'__all';(groups[g]=groups[g]||[]).push({r,sc:score(r.answers,E.key)});});
+  const out=[];
+  Object.keys(groups).sort().forEach(g=>{const l=groups[g].sort((x,y)=>y.sc-x.sc);let rank=0;
+    l.forEach((x,i)=>{if(i===0||x.sc<l[i-1].sc)rank=i+1;x.rank=rank;x.group=g;if(rank<=a.top&&x.sc>0)out.push(x);});});
+  return out;
+}
+function drawAwards(){
+  const a=awCfg(),list=awardees(),on=list.filter(x=>!a.off[x.r.id]);
+  const inp=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" value="${esc(a[k])}" onchange="awSet('${k}',this.value)"></div>`;
+  let lastG=null;
+  $('#tab').innerHTML=!S.results.length?`<div class="card"><div class="empty">${artEmpty()}<p class="muted">Scan answer sheets first — the top scorers appear here.</p></div></div>`:`
+  <div class="card"><h3>🏆 Who gets a certificate</h3><div class="form">
+    <div><label>Rank learners</label><select onchange="awSet('scope',this.value)"><option value="section" ${a.scope==='section'?'selected':''}>Per section</option><option value="all" ${a.scope==='all'?'selected':''}>Whole subject (all sections)</option></select></div>
+    <div><label>Award the top</label><select onchange="awSet('top',+this.value)">${[1,3,5,10].map(n=>`<option value="${n}" ${a.top==n?'selected':''}>Top ${n}</option>`).join('')}</select></div>
+    ${inp('title','Certificate title')}${inp('date','Date given','date')}
+    <div><label>Show the score</label><select onchange="awSet('showScore',this.value==='1')"><option value="1" ${a.showScore?'selected':''}>Yes — e.g. 48 out of 50</option><option value="0" ${a.showScore?'':'selected'}>No</option></select></div>
+  </div>
+  <h3 style="margin-top:16px">Signatories</h3><div class="form">${inp('s1','Left signatory')}${inp('t1','Position')}${inp('s2','Right signatory')}${inp('t2','Position')}</div></div>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Awardees (${on.length})</h3>
+    <div class="row"><button class="btn pri" ${on.length?'':'disabled'} onclick="printCerts()">🖨 Print ${on.length} certificate${on.length===1?'':'s'}</button><button class="btn" ${on.length?'':'disabled'} onclick="printAwardList()">Print list of awardees</button></div></div>
+    <p class="muted" style="margin-top:0">Learners with the same score share the same rank, so a tie may give more than ${a.top} awardee${a.top>1?'s':''}. Untick anyone who should not receive a certificate.</p>
+    <table><thead><tr><th class="c">Give</th><th class="c">Rank</th><th>Name</th><th>Section</th><th class="c">Score</th><th class="c">%</th></tr></thead><tbody>
+    ${list.map(x=>{const hdr=a.scope==='section'&&x.group!==lastG?`<tr><th colspan="6" style="background:var(--ink);color:#fff">${esc(x.group)}</th></tr>`:'';lastG=x.group;
+      return hdr+`<tr><td class="c"><input type="checkbox" style="width:auto" ${a.off[x.r.id]?'':'checked'} onchange="awToggle('${x.r.id}',this.checked)"></td><td class="c"><span class="medal m${Math.min(x.rank,4)}">${x.rank}</span></td><td><b>${esc(dispName(x.r)||'No. '+x.r.studentNo)}</b></td><td>${esc(x.r.section)}</td><td class="c">${x.sc} / ${E.items}</td><td class="c">${f1(pct(x.sc,E.items))}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+}
+function awToggle(id,v){const a=awCfg();if(v)delete a.off[id];else a.off[id]=1;touch(E);persist(true);drawAwards();}
+function longDate(d){const x=new Date((d||'')+'T00:00:00');if(isNaN(x))return'';return `${ord(x.getDate())} day of ${x.toLocaleDateString('en-US',{month:'long'})}, ${x.getFullYear()}`;}
+function certHTML(x){
+  const a=awCfg(),st=S.settings,name=(dispName(x.r)||'No. '+x.r.studentNo).toUpperCase();
+  const sec=x.r.section||'',where=a.scope==='section'?(/^\d/.test(sec)?`in ${esc(sec)}`:`in ${esc(E.grade)} – ${esc(sec)}`):`among all ${esc(E.grade)} learners`;
+  const what=x.rank===1?'the Highest Score':`the ${ord(x.rank)} Highest Score`;
+  const seal=k=>st[k]?`<img src="${st[k]}" alt="">`:'<i></i>';
+  const sign=(n,t)=>`<div class="sg"><b>${esc(n||' ')}</b><span>${esc(t)}</span></div>`;
+  return `<section class="cert"><svg class="frame" viewBox="0 0 297 210" preserveAspectRatio="none"><rect x="6" y="6" width="285" height="198" fill="none" stroke="#17233A" stroke-width="2.2"/><rect x="9.5" y="9.5" width="278" height="191" fill="none" stroke="#B8902F" stroke-width=".6"/>
+      ${[[14,14],[283,14],[14,196],[283,196]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="5" fill="#17233A"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="#B8902F"/>`).join('')}
+      ${Array.from({length:9},(_,i)=>`<circle cx="${112+i*9.2}" cy="9.5" r="1.4" fill="${i===4?'#D4452F':'#B8902F'}"/>`).join('')}</svg>
+    ${st.sealSchool?`<img class="wm" src="${st.sealSchool}" alt="">`:''}
+    <div class="ch">${seal('sealDeped')}<div>Republic of the Philippines<br><b>Department of Education</b><br>${esc(st.region)}${st.region&&st.division?' · ':''}${esc(st.division)}<br><b class="sch">${esc(st.school)}</b></div>${seal('sealSchool')}</div>
+    <h1>${esc(a.title)}</h1><p class="lead2">is hereby awarded to</p><div class="nm">${esc(name)}</div>
+    <p class="why">for obtaining <b>${what}</b>${a.showScore?` <b>(${x.sc} out of ${E.items})</b>`:''} ${where} in the <b>${esc(E.title)}</b> in <b>${esc(E.subject)}</b>, School Year ${esc(syOf(E))}.</p>
+    <p class="given">Given this ${longDate(a.date)} at ${esc(st.school)}${st.division?', '+esc(st.division.replace(/^(Schools )?Division of /i,'')):''}.</p>
+    <div class="sgs">${sign(a.s1,a.t1)}<div class="medalbig"><svg viewBox="0 0 60 74"><path d="M18 0h9l5 22h-9zM42 0h-9l-5 22h9z" fill="#D4452F"/><circle cx="30" cy="46" r="24" fill="#B8902F"/><circle cx="30" cy="46" r="19" fill="none" stroke="#fff" stroke-width="1.6"/><text x="30" y="${x.rank>9?52.5:54}" text-anchor="middle" font-size="${x.rank>9?17:22}" font-weight="700" fill="#fff" font-family="Georgia,serif">${x.rank}</text></svg></div>${sign(a.s2,a.t2)}</div>
+    <div class="cf">${APP.name} · ${APP.mean}</div></section>`;
+}
+function printCerts(){const a=awCfg(),on=awardees().filter(x=>!a.off[x.r.id]);doPrint(on.map(certHTML).join(''),'size:A4 landscape;margin:0');toast('In the print window, choose Landscape and turn off "Headers and footers".');}
+function printAwardList(){
+  const a=awCfg(),on=awardees().filter(x=>!a.off[x.r.id]);
+  doPrint(`<div class="clp">${offHead('LIST OF AWARDEES',esc(E.title)+' · '+esc(E.subject)+' · S.Y. '+esc(syOf(E))+' · '+(a.scope==='section'?'Top '+a.top+' per section':'Top '+a.top+' in the subject'))}
+    <table class="cl"><thead><tr><th class="c">Rank</th><th>Name of learner</th><th>Section</th><th class="c">Score</th><th class="c">%</th></tr></thead><tbody>${on.map(x=>`<tr><td class="c"><b>${x.rank}</b></td><td>${esc(dispName(x.r)||'No. '+x.r.studentNo)}</td><td>${esc(x.r.section)}</td><td class="c">${x.sc} / ${E.items}</td><td class="c">${f1(pct(x.sc,E.items))}</td></tr>`).join('')}</tbody></table>
+    <div class="sign">${[['Prepared by:',a.s1,a.t1],['Noted:',a.s2,a.t2]].map(([r,n,t])=>`<div><p>${r}</p><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join('')}</div></div>`,'size:A4 portrait;margin:12mm');
+}
+
 /* ------------------------------ Classes ------------------------------ */
 function classes(sel){
   nav('classes');const secs=Object.keys(S.roster).sort();S._secs=secs;S._cur=sel||'';
@@ -929,7 +1024,7 @@ function copySections(from){
 function printClass(sec){
   const l=S.roster[sec]||[],st=S.settings,half=Math.ceil(l.length/2),cols=l.length>25?[l.slice(0,half),l.slice(half)]:[l];
   const tbl=a=>`<table class="cl"><thead><tr><th class="c">Student no.</th><th>Name of learner</th><th class="c">Shade on the answer sheet</th></tr></thead><tbody>${a.map(p=>{const n=String(p.no).padStart(2,'0');return`<tr><td class="c"><b>${n}</b></td><td>${esc(p.name)}</td><td class="c">Tens <b>${n[0]}</b> · Ones <b>${n[1]}</b></td></tr>`;}).join('')}</tbody></table>`;
-  doPrint(`<div class="clp"><div class="rhead" style="display:block">Republic of the Philippines<br><b>Department of Education</b><br>${esc(st.division||'')}${st.division?'<br>':''}<b>${esc(st.school)}</b><br><br><b style="font-size:16px">CLASS LIST — STUDENT NUMBERS</b><br>${esc(sec)} · S.Y. ${esc(S.sy)}</div>
+  doPrint(`<div class="clp">${offHead('CLASS LIST — STUDENT NUMBERS',esc(sec)+' · S.Y. '+esc(S.sy))}
     <p style="font-size:12px;margin:0 0 8px">Remember your student number. Shade it in the STUDENT NO. box of every SURI answer sheet.</p>
     <div class="clcols">${cols.map(tbl).join('')}</div>
     <p style="font-size:10px;color:#666;text-align:center;margin-top:10px">${APP.name} · ${APP.mean} · ${APP.school}</p></div>`,'size:A4 portrait;margin:12mm');
@@ -960,6 +1055,8 @@ function settings(){
     <div class="card"><h3>School</h3><div class="form">${inp('region','Region','Region XI')}${inp('division','Schools Division','Schools Division of …')}${inp('school','School')}${inp('schoolYear','Current school year (new exams and class lists)',syFromDate(Date.now()))}</div></div>
     <div class="card"><h3>Terms and types of test</h3><p class="muted" style="margin-top:-6px">These are the choices teachers see when creating an exam. One per line — add, rename or remove to match what your school uses.</p>
       <div style="max-width:420px"><textarea data-k="periods" rows="8">${esc(periods().join('\n'))}</textarea></div></div>
+    <div class="card"><h3>Seals on printed reports and certificates</h3><p class="muted" style="margin-top:-6px">Upload a clear PNG or JPG of each seal (a transparent background looks best). They appear at the top of reports, class lists and certificates, and are shared with every teacher's phone.</p>
+      <div class="seals">${[['sealDeped','DepEd seal (left)'],['sealSchool','School seal / logo (right)']].map(([k,l])=>`<div class="sealbox"><div class="sp">${st[k]?`<img src="${st[k]}" alt="">`:'<span>No image yet</span>'}</div><div><b>${l}</b><div class="row" style="margin-top:8px"><label class="btn sm" style="margin:0;color:var(--ink)">Upload<input type="file" accept="image/*" hidden onchange="upSeal('${k}',this)"></label>${st[k]?`<button class="btn ghost sm" onclick="rmSeal('${k}')">Remove</button>`:''}</div></div></div>`).join('')}</div></div>
     <div class="card"><h3>Report signatories</h3><p class="muted" style="margin-top:-6px">The subject teacher of each exam signs as “Prepared by”.</p><div class="form">
       <div style="grid-column:1/-1;max-width:520px"><label>Master Teacher(s) — one per line (Checked and reviewed by)</label><textarea data-k="masterTeachers" rows="3">${esc(st.masterTeachers)}</textarea></div>
       ${inp('masterTeacherTitle','Master Teacher position title')}${inp('coordinator','School Testing Coordinator')}${inp('coordinatorTitle','Coordinator position title')}${inp('principal','School Principal (Noted)')}${inp('principalTitle','Principal position title')}</div></div>
@@ -968,6 +1065,18 @@ function settings(){
       <div><h3 style="margin:0">About ${APP.name}</h3><p style="margin:2px 0 0"><b>${APP.mean}</b><br>${APP.name}: ${APP.full}<br><i>${APP.tagline}</i></p>
       <p class="muted" style="margin:8px 0 0">Innovator: <b>${APP.by}</b>, ${APP.role}<br>${APP.school}</p></div></div>`;
 }
+function upSeal(k,inp){
+  const f=inp.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(img.src);let out='';
+    for(const [px,type] of [[220,'image/png'],[170,'image/png'],[130,'image/png'],[170,'image/jpeg'],[120,'image/jpeg']]){
+      const r=Math.min(1,px/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);
+      const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL(type,0.88);if(out.length<45000)break;}
+    if(out.length>=45000)return toast('That image is too detailed. Try a smaller or simpler image.',1);
+    DB.settings[k]=out;touch(DB.settings);persist();toast('Seal saved.');settings();};
+  img.onerror=()=>toast('That file could not be opened as an image.',1);img.src=URL.createObjectURL(f);
+}
+function rmSeal(k){delete DB.settings[k];DB.settings[k]='';touch(DB.settings);persist();settings();}
 function saveSet(){const before=activeSY();document.querySelectorAll('[data-k]').forEach(e=>DB.settings[e.dataset.k]=e.value.trim());DB.settings.schoolYear=normSY(DB.settings.schoolYear)||DB.settings.schoolYear;if(activeSY()!==before)DB.view.sy='';touch(DB.settings);if($('#syUrl')){DB.sync.url=$('#syUrl').value.trim();DB.sync.code=$('#syCode').value.trim();}persist(true);toast('Saved.');if(DB.sync.url)sync(true);}
 
 /* -------------------------------- Boot -------------------------------- */
