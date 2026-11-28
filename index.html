@@ -170,6 +170,18 @@ main{padding-bottom:30px}
 <div id="printArea"></div>
 
 <script>
+/* =====================================================================
+   SCHOOL SETUP — EDIT THESE TWO LINES BEFORE UPLOADING TO GITHUB
+   syncUrl : the Apps Script web app link (ends in /exec)
+   passcode: the PASSCODE written in Code.gs
+             Leave it '' to have each teacher type the passcode once.
+   When syncUrl is filled in, teachers never see the sync link.
+   ===================================================================== */
+const CONFIG = {
+  syncUrl:  'https://script.google.com/macros/s/AKfycbwCprQeWsl88rt04cGPntA2MdJi-4NjWTpLh-Z4hrot88-rn-FRADCHJ_ahE7NZMUqY2w/exec',
+  passcode: ''
+};
+
 /* ============================== SURI client ============================== */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -187,8 +199,12 @@ let DB=null,syncing=false,syncT=null;
 function loadDB(){
   let d=null;try{d=JSON.parse(localStorage.getItem(DB_KEY));}catch(e){}
   d=d||{};d.settings=Object.assign({},DEF,d.settings);d.exams=d.exams||[];d.results=d.results||[];d.classes=d.classes||[];
-  d.sync=Object.assign({url:'',code:'',last:0},d.sync);return d;
+  d.sync=Object.assign({url:'',code:'',last:0},d.sync);
+  if(CONFIG.syncUrl)d.sync.url=CONFIG.syncUrl.trim();
+  if(CONFIG.passcode)d.sync.code=CONFIG.passcode;
+  return d;
 }
+const BUILTIN=!!CONFIG.syncUrl;
 function persist(noSync){
   try{localStorage.setItem(DB_KEY,JSON.stringify(DB));}catch(e){toast('This phone is out of storage for SURI. Sync, then delete old exams.',1);}
   refresh();paintSync();if(!noSync)syncSoon();
@@ -212,6 +228,14 @@ function paintSync(){
   else t='Synced ✓';
   p.textContent=t;p.className=w?'warn':'';
 }
+function askCode(wrong){
+  if($('#dlg').className==='on')return;
+  dlg(`<h3>Enter the school passcode</h3><p class="muted" style="margin-top:-4px">${wrong?'<span class="pill r">That passcode was not accepted.</span> ':''}Ask the SURI facilitator for the passcode. You type it only once on this phone.</p>
+    <input id="codeIn" type="password" autocomplete="off" placeholder="School passcode" onkeydown="if(event.key==='Enter')saveCode()">
+    <div class="row" style="margin-top:14px"><button class="btn pri" onclick="saveCode()">Save</button><button class="btn ghost" onclick="dlg()">Later</button></div>`);
+  setTimeout(()=>{const i=$('#codeIn');if(i)i.focus();},50);
+}
+function saveCode(){const v=($('#codeIn').value||'').trim();if(!v)return;DB.sync.code=v;persist(true);dlg();sync(true);}
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>sync(false),1500);}
 async function post(body){
   body.code=DB.sync.code;
@@ -221,6 +245,7 @@ async function post(body){
 async function sync(manual){
   if(syncing)return;
   if(!DB.sync.url){if(manual){settings();toast('Paste your school\'s sync link here first.',1);}return;}
+  if(!DB.sync.code&&BUILTIN&&!CONFIG.passcode){askCode();return;}
   if(!navigator.onLine){if(manual)toast('No internet right now. Everything is saved on this phone and will upload once you are connected.');return;}
   syncing=true;paintSync();const stamp=Date.now(),d=r=>r.dirty;
   try{
@@ -230,7 +255,9 @@ async function sync(manual){
     if(DB.settings.dirty&&DB.settings.updated>stamp){}else if(j.settings)DB.settings=Object.assign({},DEF,j.settings);else delete DB.settings.dirty;
     DB.sync.last=Date.now();
     syncing=false;persist(true);if(S.atHome)home();if(manual)toast('Everything is up to date.');
-  }catch(e){syncing=false;paintSync();if(manual)toast('Could not sync: '+(e.message||e),1);}
+  }catch(e){syncing=false;paintSync();
+    if(BUILTIN&&!CONFIG.passcode&&/passcode/i.test(e.message||'')){DB.sync.code='';persist(true);askCode(true);return;}
+    if(manual)toast('Could not sync: '+(e.message||e),1);}
 }
 function nav(id){S.atHome=false;document.querySelectorAll('.top nav button').forEach(b=>b.classList.toggle('on',b.id==='nav-'+id));stopCam();S.review=null;window.scrollTo(0,0);}
 const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});};
@@ -846,10 +873,13 @@ async function delClass(n){if(!confirm('Delete the class list for '+n+'? Scanned
 function settings(){
   nav('settings');const st=S.settings;
   const inp=(k,l,ph='')=>`<div><label>${l}</label><input data-k="${k}" value="${esc(st[k])}" placeholder="${ph}"></div>`;
-  $('#main').innerHTML=`${banner('gear','#7A4E9E','Settings','Sync, terms and types of test, school details and report signatories.')}
-    <div class="card"><h3>Sync with the school's Google Sheet</h3><p class="muted" style="margin-top:-6px">SURI keeps everything on this phone and uploads it whenever there is internet. Paste the web app link from the school's SURI Google Sheet (it ends in <b>/exec</b>) and the school passcode.</p>
-      <div class="form"><div style="grid-column:1/-1;max-width:640px"><label>Sync link</label><input id="syUrl" value="${esc(DB.sync.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div><div><label>School passcode</label><input id="syCode" value="${esc(DB.sync.code)}"></div></div>
-      <p class="muted" style="margin-bottom:0">${DB.sync.last?'Last synced: '+new Date(DB.sync.last).toLocaleString():'Not synced yet.'} · ${pending()} change(s) waiting to upload.</p></div>
+  $('#main').innerHTML=`${banner('gear','#7A4E9E','Settings',(BUILTIN?'Terms and types of test':'Sync, terms and types of test')+', school details and report signatories.')}
+    ${BUILTIN?`<div class="card"><h3>Sync with the school's Google Sheet</h3><p class="muted" style="margin-top:-6px">This phone is connected to the school's Google Sheet automatically. Everything is kept on the phone and uploaded whenever there is internet.</p>
+      <p class="muted" style="margin-bottom:0">${DB.sync.last?'Last synced: '+new Date(DB.sync.last).toLocaleString():'Not synced yet.'} · ${pending()} change(s) waiting to upload.${!CONFIG.passcode&&DB.sync.code?' · <a href="#" onclick="DB.sync.code=\'\';persist(true);askCode();return false">Change passcode</a>':''}</p>
+      <button class="btn sm" style="margin-top:10px" onclick="sync(true)">Sync now</button></div>`
+    :`<div class="card"><h3>Sync with the school's Google Sheet</h3><p class="muted" style="margin-top:-6px">SURI keeps everything on this phone and uploads it whenever there is internet. Paste the web app link from the school's SURI Google Sheet (it ends in <b>/exec</b>) and the school passcode.</p>
+      <div class="form"><div style="grid-column:1/-1;max-width:640px"><label>Sync link</label><input id="syUrl" value="${esc(DB.sync.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div><div><label>School passcode</label><input id="syCode" type="password" value="${esc(DB.sync.code)}"></div></div>
+      <p class="muted" style="margin-bottom:0">${DB.sync.last?'Last synced: '+new Date(DB.sync.last).toLocaleString():'Not synced yet.'} · ${pending()} change(s) waiting to upload.</p></div>`}
     <div class="card"><h3>School</h3><div class="form">${inp('region','Region','Region XI')}${inp('division','Schools Division','Schools Division of …')}${inp('school','School')}${inp('schoolYear','School year','2026–2027')}</div></div>
     <div class="card"><h3>Terms and types of test</h3><p class="muted" style="margin-top:-6px">These are the choices teachers see when creating an exam. One per line — add, rename or remove to match what your school uses.</p>
       <div style="max-width:420px"><textarea data-k="periods" rows="8">${esc(periods().join('\n'))}</textarea></div></div>
@@ -861,7 +891,7 @@ function settings(){
       <div><h3 style="margin:0">About ${APP.name}</h3><p style="margin:2px 0 0"><b>${APP.mean}</b><br>${APP.name}: ${APP.full}<br><i>${APP.tagline}</i></p>
       <p class="muted" style="margin:8px 0 0">Innovator: <b>${APP.by}</b>, ${APP.role}<br>${APP.school}</p></div></div>`;
 }
-function saveSet(){document.querySelectorAll('[data-k]').forEach(e=>DB.settings[e.dataset.k]=e.value.trim());touch(DB.settings);DB.sync.url=$('#syUrl').value.trim();DB.sync.code=$('#syCode').value.trim();persist(true);toast('Saved.');if(DB.sync.url)sync(true);}
+function saveSet(){document.querySelectorAll('[data-k]').forEach(e=>DB.settings[e.dataset.k]=e.value.trim());touch(DB.settings);if($('#syUrl')){DB.sync.url=$('#syUrl').value.trim();DB.sync.code=$('#syCode').value.trim();}persist(true);toast('Saved.');if(DB.sync.url)sync(true);}
 
 /* -------------------------------- Boot -------------------------------- */
 if(typeof localStorage!=='undefined'){
