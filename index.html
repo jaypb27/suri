@@ -118,6 +118,19 @@ td.c,th.c{text-align:center}
 .gen{font-size:11.5px;color:var(--muted);text-align:center;margin:4px 0 0}
 .ivt td{font-size:12.5px}
 main{padding-bottom:30px}
+.sybar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-size:14px}
+.sybar label{margin:0;font-size:13px} .sybar select{width:auto;font-weight:700}
+.numed{display:flex;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden;height:432px}
+.numed:focus-within{outline:2px solid var(--ink);outline-offset:-1px}
+.numed .gut{flex:none;width:46px;background:var(--soft);color:var(--ink);font:700 14px/27px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:right;padding:8px 9px 8px 0;overflow:hidden;user-select:none}
+.numed .gut span{display:block} .numed .gut .x{color:var(--red)} .numed .gut .e{color:transparent}
+.numed textarea{border:0;border-radius:0;flex:1;resize:none;font:15px/27px 'Plus Jakarta Sans',system-ui,sans-serif;padding:8px 12px;white-space:pre;overflow:auto}
+.numed textarea:focus{outline:0}
+.clcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:14px}
+table.cl td,table.cl th{padding:4px 7px;font-size:12px} table.cl td{height:22px} table.cl th:nth-child(1){width:15%} table.cl th:nth-child(2){width:52%} table.cl td:nth-child(3){white-space:nowrap}
+.inst{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px dashed var(--ink);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.inst p{margin:2px 0 0;font-size:13.5px;color:var(--muted)} .inst .btn{margin-left:auto;flex:none}
+@media(max-width:600px){.inst{flex-wrap:wrap}.inst>div:nth-child(2){flex:1;min-width:0}.inst .btn{margin-left:0;width:100%;justify-content:center}}
 #syncPill{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;padding:7px 12px;cursor:pointer;white-space:nowrap}
 #syncPill.warn{background:var(--amber)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90vw}
@@ -200,11 +213,26 @@ function loadDB(){
   let d=null;try{d=JSON.parse(localStorage.getItem(DB_KEY));}catch(e){}
   d=d||{};d.settings=Object.assign({},DEF,d.settings);d.exams=d.exams||[];d.results=d.results||[];d.classes=d.classes||[];
   d.sync=Object.assign({url:'',code:'',last:0},d.sync);
+  d.view=d.view||{};d.classes.forEach(fixClass);
   if(CONFIG.syncUrl)d.sync.url=CONFIG.syncUrl.trim();
   if(CONFIG.passcode)d.sync.code=CONFIG.passcode;
   return d;
 }
 const BUILTIN=!!CONFIG.syncUrl;
+/* ---- School year: a Philippine school year starts in June ---- */
+function syFromDate(ms){const d=new Date(ms||Date.now());if(isNaN(d))return syFromDate(Date.now());const y=d.getFullYear();return d.getMonth()>=5?y+'–'+(y+1):(y-1)+'–'+y;}
+function normSY(v){const m=String(v||'').match(/(\d{4})\D*(\d{4})?/);if(!m)return'';return m[1]+'–'+(m[2]||(+m[1]+1));}
+function activeSY(){return normSY(DB.settings.schoolYear)||syFromDate(Date.now());}
+function nextSY(v){const y=+String(v).slice(0,4);return (y+1)+'–'+(y+2);}
+function syOf(x){return normSY(x.sy)||syFromDate(x.date?new Date(x.date+'T00:00:00').getTime():x.updated);}
+function fixClass(c){c.sy=normSY(c.sy)||syFromDate(c.updated);c.id=c.id||(c.sy+'|'+c.section);return c;}
+function allSY(){return [...new Set([activeSY(),S.sy].concat(DB.exams.filter(x=>!x.deleted).map(syOf),DB.classes.filter(c=>!c.deleted).map(c=>c.sy)))].filter(Boolean).sort().reverse();}
+function syBar(){
+  const old=S.sy!==activeSY();
+  return `<div class="sybar"><label for="sySel">School year</label><select id="sySel" onchange="setSY(this.value)">${allSY().map(y=>`<option ${y===S.sy?'selected':''} value="${y}">S.Y. ${y}${y===activeSY()?' (current)':''}</option>`).join('')}</select>
+    ${old?`<span class="pill a">Viewing a previous school year</span><a href="#" onclick="setSY('${activeSY()}');return false">Back to S.Y. ${activeSY()}</a>`:''}</div>`;
+}
+function setSY(v){DB.view.sy=v===activeSY()?'':v;persist(true);S.page==='classes'?classes():home();}
 function persist(noSync){
   try{localStorage.setItem(DB_KEY,JSON.stringify(DB));}catch(e){toast('This phone is out of storage for SURI. Sync, then delete old exams.',1);}
   refresh();paintSync();if(!noSync)syncSoon();
@@ -213,8 +241,9 @@ function touch(r){r.updated=Date.now();r.dirty=1;return r;}
 function newId(p){return p+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase();}
 function stampNow(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
 function refresh(){
-  S.settings=DB.settings;S.exams=DB.exams.filter(x=>!x.deleted);
-  S.roster={};DB.classes.forEach(c=>{if(!c.deleted)S.roster[c.section]=(c.names||[]).map((n,i)=>({no:i+1,name:n}));});
+  S.settings=DB.settings;S.sy=normSY(DB.view.sy)||activeSY();
+  S.exams=DB.exams.filter(x=>!x.deleted&&syOf(x)===S.sy);
+  S.roster={};DB.classes.forEach(c=>{if(!c.deleted&&c.sy===S.sy)S.roster[c.section]=(c.names||[]).map((n,i)=>({no:i+1,name:n}));});
   S.counts={};DB.results.forEach(r=>{if(!r.deleted)S.counts[r.examId]=(S.counts[r.examId]||0)+1;});
   if(E){E=S.exams.find(x=>x.id===E.id)||E;S.results=DB.results.filter(r=>r.examId===E.id&&!r.deleted);}
 }
@@ -251,7 +280,7 @@ async function sync(manual){
   try{
     const j=await post({action:'sync',exams:DB.exams.filter(d),results:DB.results.filter(d),classes:DB.classes.filter(d),settings:DB.settings.dirty?DB.settings:null});
     const merge=(loc,srv,key)=>{const m=new Map(srv.map(r=>[r[key],r]));loc.forEach(r=>{if(r.dirty&&r.updated>stamp)m.set(r[key],r);});return [...m.values()];};
-    DB.exams=merge(DB.exams,j.exams,'id');DB.results=merge(DB.results,j.results,'id');DB.classes=merge(DB.classes,j.classes,'section');
+    DB.exams=merge(DB.exams,j.exams,'id');DB.results=merge(DB.results,j.results,'id');DB.classes=merge(DB.classes.map(fixClass),(j.classes||[]).map(fixClass),'id');
     if(DB.settings.dirty&&DB.settings.updated>stamp){}else if(j.settings)DB.settings=Object.assign({},DEF,j.settings);else delete DB.settings.dirty;
     DB.sync.last=Date.now();
     syncing=false;persist(true);if(S.atHome)home();if(manual)toast('Everything is up to date.');
@@ -259,7 +288,7 @@ async function sync(manual){
     if(BUILTIN&&!CONFIG.passcode&&/passcode/i.test(e.message||'')){DB.sync.code='';persist(true);askCode(true);return;}
     if(manual)toast('Could not sync: '+(e.message||e),1);}
 }
-function nav(id){S.atHome=false;document.querySelectorAll('.top nav button').forEach(b=>b.classList.toggle('on',b.id==='nav-'+id));stopCam();S.review=null;window.scrollTo(0,0);}
+function nav(id){S.page=id;S.atHome=false;document.querySelectorAll('.top nav button').forEach(b=>b.classList.toggle('on',b.id==='nav-'+id));stopCam();S.review=null;window.scrollTo(0,0);}
 const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});};
 const pct=(a,b)=>b?a/b*100:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1);
@@ -307,6 +336,24 @@ function artEmpty(){
 }
 const banner=(icon,color,title,text)=>`<div class="banner"><div class="ic" style="background:${color}">${ico(ICON[icon])}</div><div><h2>${title}</h2><p>${text}</p></div></div>`;
 
+/* ---------------- Install as an app ---------------- */
+let installEvt=null;
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installCard(){
+  if(standalone())return '';
+  const how=installEvt?'Add SURI to your home screen so it opens like an app, even without internet.'
+    :isIOS()?'On iPhone: open this page in <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.'
+    :'In Chrome: tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>. On a computer, click the install icon at the right end of the address bar.';
+  return `<div class="inst"><div class="ic" style="background:#D4452F;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none">${ico('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>')}</div>
+    <div><b>Install SURI on this phone</b><p>${how}</p></div>${installEvt?'<button class="btn pri" onclick="doInstall()">📲 Install app</button>':''}</div>`;
+}
+async function doInstall(){if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r&&r.outcome==='accepted')toast('SURI is installed — open it from your home screen.');if(S.atHome)home();}
+if(typeof addEventListener!=='undefined'){
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.atHome)home();});
+  addEventListener('appinstalled',()=>{installEvt=null;if(S.atHome)home();});
+}
+
 function home(){
   nav('home');E=null;S.atHome=true;
   const cards=S.exams.slice().reverse().map(x=>`
@@ -318,7 +365,7 @@ function home(){
         <div class="foot"><span class="pill ${S.counts[x.id]?'g':''}">${S.counts[x.id]||0} sheets scanned</span><span style="color:var(--tone)">Open →</span></div></div>
     </div>`).join('');
   const step=(i,c,t,d)=>`<div class="step"><div class="ic" style="background:${c}">${ico(ICON[i])}</div><div><b>${t}</b><span>${d}</span></div></div>`;
-  $('#main').innerHTML=`
+  $('#main').innerHTML=`${installCard()}
     <section class="lead">
       <div><span class="kick">Scan-based Utility for Results and Interventions</span>
         <h1>Ang oras ng guro, para sa pagtuturo —<br><em>hindi sa manu-manong pagwawasto.</em></h1>
@@ -334,6 +381,7 @@ function home(){
       ${step('chart','#1F8A5B','4 · Reteach','Least learned + interventions')}
     </div>
     <div class="sech"><h2>Your exams</h2><i></i>${S.exams.length?`<span class="pill">${S.exams.length}</span>`:''}</div>
+    ${syBar()}
     ${cards?`<div class="grid">${cards}</div>`:`<div class="card empty">${artEmpty()}<h3 style="justify-content:center">No exams yet</h3><p class="muted">Create your first exam: set the number of items, the answer key and your Table of Specifications. Then print the answer sheet and start scanning.</p></div>`}
     ${DB.sync.url?'':`<p class="muted" style="margin-top:14px">📴 SURI works without internet — everything you do is kept on this phone. To back it up and share it with the school's Google Sheet, add the sync link in <a href="#" onclick="settings();return false">Settings</a>.</p>`}`;
 }
@@ -353,6 +401,7 @@ function blankExam(){return{id:'',title:'',subject:'',grade:'Grade 11',quarter:p
 function editExam(id){
   nav('home');
   D=JSON.parse(JSON.stringify(id?S.exams.find(x=>x.id===id):blankExam()));
+  D.sy=D.id?syOf(D):S.sy;
   D.keyArr=Array.from({length:100},(_,i)=>(D.key||'')[i]&&D.key[i]!=='_'?D.key[i]:'');
   const inp=(k,l,t='text',extra='')=>`<div><label>${l}</label><input type="${t}" value="${esc(D[k])}" ${extra} oninput="D.${k}=this.value"></div>`;
   $('#main').innerHTML=`
@@ -361,6 +410,7 @@ function editExam(id){
       ${inp('title','Exam title','text','placeholder="e.g. Term 1 Examination"')}
       ${inp('subject','Subject')}
       <div><label>Grade level</label><select onchange="D.grade=this.value">${['Grade 11','Grade 12'].map(g=>`<option ${D.grade===g?'selected':''}>${g}</option>`).join('')}</select></div>
+      <div><label>School year</label><select onchange="D.sy=this.value">${[...new Set([nextSY(activeSY())].concat(allSY(),[D.sy]))].sort().reverse().map(y=>`<option ${y===D.sy?'selected':''} value="${y}">S.Y. ${y}</option>`).join('')}</select></div>
       <div><label>Term / type of test</label><select onchange="pickPeriod(this)">${periodOpts(D.quarter)}</select></div>
       ${inp('teacher','Subject teacher')}
       ${inp('date','Date of exam','date')}
@@ -424,7 +474,7 @@ async function saveDraft(){
   const x=Object.assign({},D);delete x.keyArr;
   if(!x.id)x.id=newId('EX');touch(x);
   const i=DB.exams.findIndex(e=>e.id===x.id);if(i>=0)DB.exams[i]=x;else DB.exams.push(x);
-  persist();toast('Exam saved.');openExam(x.id);
+  DB.view.sy=x.sy===activeSY()?'':x.sy;persist();toast('Exam saved.');openExam(x.id);
 }
 
 /* ----------------------------- Exam page ----------------------------- */
@@ -557,7 +607,7 @@ function sheetSVG(X){
   SHEET.MK.forEach(m=>T.push(`<rect x="${m[0]-3.5}" y="${m[1]-3.5}" width="7" height="7" fill="#000"/>`));
   T.push(tx(105,13,3.6,S.settings.school||'',"middle",'700'));
   T.push(tx(105,19.5,5,(X.title||'').toUpperCase(),"middle",'700'));
-  T.push(tx(105,25,3.4,[X.subject,X.grade,X.quarter,S.settings.schoolYear?'S.Y. '+S.settings.schoolYear:''].filter(Boolean).join('  ·  '),"middle"));
+  T.push(tx(105,25,3.4,[X.subject,X.grade,X.quarter,'S.Y. '+syOf(X)].filter(Boolean).join('  ·  '),"middle"));
   const pre={subject:X.subject,teacher:X.teacher,date:fmtDate(X.date),time:X.time};
   const rows=Math.ceil(X.fields.length/2),rh=Math.min(8.5,34/Math.max(rows,1));
   X.fields.forEach((f,i)=>{const x=i%2?108:14,y=35+Math.floor(i/2)*rh,lw=f.length*1.75+4;
@@ -796,7 +846,7 @@ function drawReport(){
   <div class="row noprint" style="margin-bottom:12px">${secFilter()}<button class="btn dark" onclick="printReport()">🖨 Print report</button><button class="btn" onclick="exportReport()">Export to Google Sheet</button></div>
   <div id="report">
     <div class="rhead">Republic of the Philippines<br><b>Department of Education</b><br>${esc(st.region)}${st.region&&st.division?'<br>':''}${esc(st.division)}<br><b>${esc(st.school)}</b><br><br>
-      <b>ITEM ANALYSIS AND LEAST LEARNED COMPETENCIES REPORT</b><br>${esc(E.title)}${st.schoolYear?' · S.Y. '+esc(st.schoolYear):''}</div>
+      <b>ITEM ANALYSIS AND LEAST LEARNED COMPETENCIES REPORT</b><br>${esc(E.title)} · S.Y. ${esc(syOf(E))}</div>
     <div class="card"><table><tr><th>Subject</th><td>${esc(E.subject)}</td><th>Grade / Section</th><td>${esc(E.grade)} · ${esc(S.fsec||'All sections')}</td></tr>
       <tr><th>Teacher</th><td>${esc(E.teacher)}</td><th>Date of exam</th><td>${fmtDate(E.date)}</td></tr></table>
       <div class="stats" style="margin-top:12px">
@@ -836,7 +886,7 @@ function printReport(){doPrint($('#report').outerHTML,'size:A4 landscape;margin:
 async function exportReport(){
   const A=S.A,st=S.settings,L=LET.slice(0,E.options).split('');
   const blocks=[
-    {title:'ITEM ANALYSIS AND LEAST LEARNED COMPETENCIES REPORT',rows:[['School',st.school],['Exam',E.title],['Subject',E.subject],['Grade / Section',E.grade+' · '+(S.fsec||'All sections')],['Teacher',E.teacher],['Date',fmtDate(E.date)],['Examinees',A.N],['Items',A.n],['Mean',f2(A.mean)],['MPS (%)',f1(A.mps)],['SD',f2(A.sd)],['Highest',A.max],['Lowest',A.min]]},
+    {title:'ITEM ANALYSIS AND LEAST LEARNED COMPETENCIES REPORT',rows:[['School',st.school],['Exam',E.title],['School year',syOf(E)],['Subject',E.subject],['Grade / Section',E.grade+' · '+(S.fsec||'All sections')],['Teacher',E.teacher],['Date',fmtDate(E.date)],['Examinees',A.N],['Items',A.n],['Mean',f2(A.mean)],['MPS (%)',f1(A.mps)],['SD',f2(A.sd)],['Highest',A.max],['Lowest',A.min]]},
     {title:'Competency mastery',header:true,rows:[['Code','Learning competency','Items','MPS (%)','Mastery level','Rank (1 = least learned)']].concat(A.comps.map(c=>[c.code,c.competency,ranges(c.its),f1(c.mps),c.level,c.rank]))},
     {title:'Least learned competencies and intervention plan',header:true,rows:[['Least learned competency','MPS (%)','Mastery level','Evidence from the items','Objectives','Intervention activities / tasks','Learners concerned','Materials / resources','Time frame','Persons responsible','Success indicator']].concat(A.least.map(c=>{const v=intervention(E,A,c);return[(c.code+' '+c.competency).trim(),f1(c.mps),c.level+' — '+v.tier,v.ev,v.o,v.s,v.learners,v.m,v.t,v.r,v.k];}))},
     {title:'Item analysis',header:true,rows:[['Item','Key'].concat(L,['Blank/2+','Correct','% Correct','Difficulty index','Difficulty','Discrimination index','Discrimination','Decision'])].concat(A.items.map(it=>[it.no,it.key].concat(L.map(o=>it.cnt[o]||0),[(it.cnt._||0)+(it.cnt['*']||0),it.correct,Math.round(it.p*100),f2(it.p),diffLabel(it.p),it.useD?f2(it.D):'',it.useD?discLabel(it.D):'',it.decision])))},
@@ -851,23 +901,50 @@ async function exportReport(){
 /* ------------------------------ Classes ------------------------------ */
 function classes(sel){
   nav('classes');const secs=Object.keys(S.roster).sort();S._secs=secs;S._cur=sel||'';
+  const prev=allSY().filter(y=>y<S.sy&&DB.classes.some(c=>!c.deleted&&c.sy===y))[0];
   $('#main').innerHTML=`${banner('people','#2F5D9B','Classes',"Add a class list so SURI can fill in each learner's name from the student number shaded on the answer sheet.")}
+    ${syBar()}
     <div class="two">
-      <div class="card">${secs.length?secs.map((s,i)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><a href="#" onclick="classes(S._secs[${i}]);return false"><b>${esc(s)}</b></a><span class="pill">${S.roster[s].length}</span></div>`).join(''):'<p class="muted">No classes yet.</p>'}
+      <div class="card"><h3 style="margin-bottom:6px">S.Y. ${esc(S.sy)}</h3>${secs.length?secs.map((s,i)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><a href="#" onclick="classes(S._secs[${i}]);return false"><b>${esc(s)}</b></a><span class="pill">${S.roster[s].length}</span></div>`).join(''):`<p class="muted">No classes for S.Y. ${esc(S.sy)} yet.</p>${prev?`<button class="btn ghost sm" onclick="copySections('${prev}')">Copy section names from S.Y. ${prev}</button>`:''}`}
         <button class="btn sm" style="margin-top:12px" onclick="classes('')">＋ New class</button></div>
-      <div class="card"><div style="max-width:320px"><label>Section name</label><input id="clsName" value="${esc(sel||'')}" placeholder="e.g. 11 – Rizal"></div>
-        <label style="margin-top:12px">Learners — one name per line, in class-number order (line 1 = student no. 01)</label>
-        <textarea id="clsNames" rows="16" placeholder="Dela Cruz, Juan A.&#10;Santos, Maria B.">${esc((S.roster[sel]||[]).map(p=>p.name).join('\n'))}</textarea>
-        <div class="row" style="margin-top:12px"><button class="btn pri" onclick="saveClass()">Save class</button>${sel?`<button class="btn ghost" onclick="delClass(S._cur)">Delete class</button>`:''}</div></div>
+      <div class="card"><div style="max-width:320px"><label>Section name</label><input id="clsName" value="${esc(sel||'')}" placeholder="e.g. 12-AUSPICIOUS"></div>
+        <label style="margin-top:12px">Learners — one name per line. The number beside each name is the learner's student no.</label>
+        <div class="numed"><div class="gut" id="clsGut" aria-hidden="true"></div><textarea id="clsNames" wrap="off" spellcheck="false" placeholder="Dela Cruz, Juan A.&#10;Santos, Maria B." oninput="gutter()" onscroll="$('#clsGut').scrollTop=this.scrollTop">${esc((S.roster[sel]||[]).map(p=>p.name).join('\n'))}</textarea></div>
+        <p class="muted" style="margin:6px 0 0">Type names only — the numbers are added for you. Keep the order of your class record, with no blank lines.</p>
+        <div class="row" style="margin-top:12px"><button class="btn pri" onclick="saveClass()">Save class</button>${sel?`<button class="btn dark" onclick="printClass(S._cur)">🖨 Print student numbers</button><button class="btn ghost" onclick="delClass(S._cur)">Delete class</button>`:''}</div></div>
     </div>`;
+  gutter();
+}
+function gutter(){
+  const t=$('#clsNames'),g=$('#clsGut');if(!t||!g)return;
+  const lines=t.value.split('\n');let n=0;
+  g.innerHTML=lines.map(l=>l.trim()?`<span>${String(++n).padStart(2,'0')}</span>`:'<span class="x">—</span>').concat(lines.length<16?Array(16-lines.length).fill('<span class="e">&nbsp;</span>'):[]).join('');
+  g.scrollTop=t.scrollTop;
+}
+function copySections(from){
+  if(!confirm(`Create the same sections for S.Y. ${S.sy}? The learner lists start empty.`))return;
+  DB.classes.filter(c=>!c.deleted&&c.sy===from).forEach(c=>{const id=S.sy+'|'+c.section;if(!DB.classes.some(x=>x.id===id))DB.classes.push(touch({id,sy:S.sy,section:c.section,names:[]}));});
+  persist();toast('Sections copied. Open each one to add its learners.');classes();
+}
+function printClass(sec){
+  const l=S.roster[sec]||[],st=S.settings,half=Math.ceil(l.length/2),cols=l.length>25?[l.slice(0,half),l.slice(half)]:[l];
+  const tbl=a=>`<table class="cl"><thead><tr><th class="c">Student no.</th><th>Name of learner</th><th class="c">Shade on the answer sheet</th></tr></thead><tbody>${a.map(p=>{const n=String(p.no).padStart(2,'0');return`<tr><td class="c"><b>${n}</b></td><td>${esc(p.name)}</td><td class="c">Tens <b>${n[0]}</b> · Ones <b>${n[1]}</b></td></tr>`;}).join('')}</tbody></table>`;
+  doPrint(`<div class="clp"><div class="rhead" style="display:block">Republic of the Philippines<br><b>Department of Education</b><br>${esc(st.division||'')}${st.division?'<br>':''}<b>${esc(st.school)}</b><br><br><b style="font-size:16px">CLASS LIST — STUDENT NUMBERS</b><br>${esc(sec)} · S.Y. ${esc(S.sy)}</div>
+    <p style="font-size:12px;margin:0 0 8px">Remember your student number. Shade it in the STUDENT NO. box of every SURI answer sheet.</p>
+    <div class="clcols">${cols.map(tbl).join('')}</div>
+    <p style="font-size:10px;color:#666;text-align:center;margin-top:10px">${APP.name} · ${APP.mean} · ${APP.school}</p></div>`,'size:A4 portrait;margin:12mm');
 }
 async function saveClass(){
   const n=$('#clsName').value.trim(),names=$('#clsNames').value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!n||!names.length)return toast('Enter the section name and at least one learner.',1);
   if(names.length>99)return toast('A class can have up to 99 learners.',1);
-  let c=DB.classes.find(x=>x.section===n);if(!c){c={section:n};DB.classes.push(c);}c.names=names;delete c.deleted;touch(c);persist();toast('Class saved.');classes(n);
+  const fixed=names.map(x=>x.replace(/^\s*\d{1,2}\s*[.,):\-–]\s*/,''));
+  const id=S.sy+'|'+n;let c=DB.classes.find(x=>x.id===id);
+  if(S._cur&&S._cur!==n){const old=DB.classes.find(x=>x.id===S.sy+'|'+S._cur);if(old)touch(old).deleted=1;}
+  if(!c){c={id,sy:S.sy,section:n};DB.classes.push(c);}c.names=fixed;delete c.deleted;touch(c);persist();
+  toast(fixed.some((x,i)=>x!==names[i])?'Class saved. Numbers typed before names were removed.':'Class saved.');classes(n);
 }
-async function delClass(n){if(!confirm('Delete the class list for '+n+'? Scanned results are kept.'))return;const c=DB.classes.find(x=>x.section===n);if(c)touch(c).deleted=1;persist();classes();}
+async function delClass(n){if(!confirm('Delete the class list for '+n+' (S.Y. '+S.sy+')? Scanned results are kept.'))return;const c=DB.classes.find(x=>x.id===S.sy+'|'+n);if(c)touch(c).deleted=1;persist();classes();}
 
 /* ------------------------------ Settings ------------------------------ */
 function settings(){
@@ -880,7 +957,7 @@ function settings(){
     :`<div class="card"><h3>Sync with the school's Google Sheet</h3><p class="muted" style="margin-top:-6px">SURI keeps everything on this phone and uploads it whenever there is internet. Paste the web app link from the school's SURI Google Sheet (it ends in <b>/exec</b>) and the school passcode.</p>
       <div class="form"><div style="grid-column:1/-1;max-width:640px"><label>Sync link</label><input id="syUrl" value="${esc(DB.sync.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div><div><label>School passcode</label><input id="syCode" type="password" value="${esc(DB.sync.code)}"></div></div>
       <p class="muted" style="margin-bottom:0">${DB.sync.last?'Last synced: '+new Date(DB.sync.last).toLocaleString():'Not synced yet.'} · ${pending()} change(s) waiting to upload.</p></div>`}
-    <div class="card"><h3>School</h3><div class="form">${inp('region','Region','Region XI')}${inp('division','Schools Division','Schools Division of …')}${inp('school','School')}${inp('schoolYear','School year','2026–2027')}</div></div>
+    <div class="card"><h3>School</h3><div class="form">${inp('region','Region','Region XI')}${inp('division','Schools Division','Schools Division of …')}${inp('school','School')}${inp('schoolYear','Current school year (new exams and class lists)',syFromDate(Date.now()))}</div></div>
     <div class="card"><h3>Terms and types of test</h3><p class="muted" style="margin-top:-6px">These are the choices teachers see when creating an exam. One per line — add, rename or remove to match what your school uses.</p>
       <div style="max-width:420px"><textarea data-k="periods" rows="8">${esc(periods().join('\n'))}</textarea></div></div>
     <div class="card"><h3>Report signatories</h3><p class="muted" style="margin-top:-6px">The subject teacher of each exam signs as “Prepared by”.</p><div class="form">
@@ -891,7 +968,7 @@ function settings(){
       <div><h3 style="margin:0">About ${APP.name}</h3><p style="margin:2px 0 0"><b>${APP.mean}</b><br>${APP.name}: ${APP.full}<br><i>${APP.tagline}</i></p>
       <p class="muted" style="margin:8px 0 0">Innovator: <b>${APP.by}</b>, ${APP.role}<br>${APP.school}</p></div></div>`;
 }
-function saveSet(){document.querySelectorAll('[data-k]').forEach(e=>DB.settings[e.dataset.k]=e.value.trim());touch(DB.settings);if($('#syUrl')){DB.sync.url=$('#syUrl').value.trim();DB.sync.code=$('#syCode').value.trim();}persist(true);toast('Saved.');if(DB.sync.url)sync(true);}
+function saveSet(){const before=activeSY();document.querySelectorAll('[data-k]').forEach(e=>DB.settings[e.dataset.k]=e.value.trim());DB.settings.schoolYear=normSY(DB.settings.schoolYear)||DB.settings.schoolYear;if(activeSY()!==before)DB.view.sy='';touch(DB.settings);if($('#syUrl')){DB.sync.url=$('#syUrl').value.trim();DB.sync.code=$('#syCode').value.trim();}persist(true);toast('Saved.');if(DB.sync.url)sync(true);}
 
 /* -------------------------------- Boot -------------------------------- */
 if(typeof localStorage!=='undefined'){
