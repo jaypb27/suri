@@ -144,6 +144,42 @@ table.cl td,table.cl th{padding:4px 7px;font-size:12px} table.cl td{height:22px}
 .inst{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px dashed var(--ink);border-radius:16px;padding:12px 16px;margin-bottom:16px}
 .inst p{margin:2px 0 0;font-size:13.5px;color:var(--muted)} .inst .btn{margin-left:auto;flex:none}
 @media(max-width:600px){.inst{flex-wrap:wrap}.inst>div:nth-child(2){flex:1;min-width:0}.inst .btn{margin-left:0;width:100%;justify-content:center}}
+:root{--hh:64px}
+.minilead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#17233A,#243a63);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:14px}
+.minilead .kick{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.minilead h2{font-size:26px;display:flex;align-items:center;gap:10px}
+@media(max-width:560px){.minilead{padding:12px 16px;border-radius:14px}.minilead .kick{display:none}.minilead h2{font-size:22px}}.minilead .pill{background:rgba(255,255,255,.16);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px}
+.extools{position:sticky;top:var(--hh);z-index:12;background:rgba(245,241,232,.96);backdrop-filter:blur(6px);padding:10px 0;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.tr{display:flex;gap:6px;align-items:center}
+.srch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:0 12px}
+.fbtn{flex:none;border:1.5px solid var(--ink);background:#fff;border-radius:12px;padding:9px 11px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;color:var(--ink);white-space:nowrap}
+.fbtn.on{background:var(--ink);color:#fff} .fbtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;margin-left:2px}
+@media(min-width:760px){.fbtn{display:none}}
+.inst{position:relative} .inst .ix{position:absolute;top:6px;right:8px;border:0;background:none;font-size:15px;color:var(--muted);cursor:pointer;padding:4px}
+.srch input{border:0;padding:10px 0;font-size:15px;background:transparent} .srch input:focus{outline:0}
+.extools .fl{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.extools .fl.open{display:flex}
+@media(min-width:760px){.extools .fl{display:flex}}
+.fl select{width:auto;max-width:100%;padding:6px 8px;font-size:13px;border-radius:99px}
+.vt{flex:none;display:inline-flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.vt button{border:0;background:none;padding:8px 11px;font-size:15px;cursor:pointer;color:var(--muted)} .vt button.on{background:var(--ink);color:#fff}
+.recent{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none} .recent>span{font-size:12px;font-weight:700;color:var(--muted);flex:none}
+.recent button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;color:var(--ink);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.recent i,.exrow i{width:10px;height:10px;border-radius:50%;background:var(--tone);flex:none}
+.exlist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.exrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.exrow:last-child{border-bottom:0} .exrow:hover{background:var(--soft)}
+.exrow .t{flex:1;min-width:0;display:flex;flex-direction:column} .exrow .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exrow .t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exrow .q{font-size:12px;font-weight:700;color:#fff;background:var(--tone);border-radius:99px;padding:2px 9px;white-space:nowrap;flex:none}
+.exrow .c{font-weight:700;text-align:center;flex:none;min-width:48px;line-height:1.1}.exrow .c small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.exrow .go{font-size:22px;color:var(--muted);flex:none}
+@media(max-width:560px){.exrow .q{display:none}}
+.tabs{position:sticky;top:var(--hh);z-index:11;background:rgba(245,241,232,.97);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+.tabs button{white-space:nowrap}
+#toTop{position:fixed;right:16px;bottom:22px;z-index:40;width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:20px;box-shadow:0 6px 16px rgba(23,35,58,.3);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+#toTop.on{opacity:1;pointer-events:auto}
+@media print{#toTop,.extools{display:none!important}}
 #syncPill{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;padding:7px 12px;cursor:pointer;white-space:nowrap}
 #syncPill.warn{background:var(--amber)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90vw}
@@ -220,6 +256,7 @@ table.cl td,table.cl th{padding:4px 7px;font-size:12px} table.cl td{height:22px}
 <main id="main"></main>
 <footer class="credit"><b>SURI</b>: Automating Answer Sheet Checking, Item Analysis, and Identification of Least Learned Competencies for Teachers of Samal Senior High School<br><i>Ang oras ng guro, para sa pagtuturo — hindi sa manu-manong pagwawasto.</i><br>An innovation by <b>Joy P. Bacala</b>, Teacher I · Samal Senior High School</footer>
 <div id="dlg"></div>
+<button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
 <div id="toast"></div>
 <div id="printArea"></div>
 
@@ -382,12 +419,12 @@ let installEvt=null;
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function installCard(){
-  if(standalone())return '';
+  if(standalone()||(DB.view&&DB.view.instHide&&Date.now()-DB.view.instHide<14*864e5))return '';
   const how=installEvt?'Add SURI to your home screen so it opens like an app, even without internet.'
     :isIOS()?'On iPhone: open this page in <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.'
     :'In Chrome: tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>. On a computer, click the install icon at the right end of the address bar.';
   return `<div class="inst"><div class="ic" style="background:#D4452F;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none">${ico('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>')}</div>
-    <div><b>Install SURI on this phone</b><p>${how}</p></div>${installEvt?'<button class="btn pri" onclick="doInstall()">📲 Install app</button>':''}</div>`;
+    <div><b>Install SURI on this phone</b><p>${how}</p></div>${installEvt?'<button class="btn pri" onclick="doInstall()">📲 Install app</button>':''}<button class="ix" title="Hide for now" onclick="DB.view.instHide=Date.now();persist(true);home()">✕</button></div>`;
 }
 async function doInstall(){if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r&&r.outcome==='accepted')toast('SURI is installed — open it from your home screen.');if(S.atHome)home();}
 if(typeof addEventListener!=='undefined'){
@@ -395,19 +432,27 @@ if(typeof addEventListener!=='undefined'){
   addEventListener('appinstalled',()=>{installEvt=null;if(S.atHome)home();});
 }
 
-function home(){
-  nav('home');E=null;S.atHome=true;
-  const cards=S.exams.slice().reverse().map(x=>`
-    <div class="card exam" style="--tone:${tone(x.quarter)}" onclick="openExam('${x.id}')">
-      <div class="band"><span>${esc(x.quarter||'Exam')}</span><span>${x.items} items</span></div>
-      <div class="in"><h3>${esc(x.title||'Untitled exam')}</h3>
-        <div class="meta">${esc(x.subject)} · ${esc(x.grade)}</div>
-        <div class="facts"><span>👤 ${esc(x.teacher||'—')}</span><span>📅 ${fmtDate(x.date)||'—'}</span></div>
-        <div class="foot"><span class="pill ${S.counts[x.id]?'g':''}">${S.counts[x.id]||0} sheets scanned</span><span style="color:var(--tone)">Open →</span></div></div>
-    </div>`).join('');
+function exF(){DB.view=DB.view||{};return DB.view.f=Object.assign({q:'',term:'',subject:'',teacher:'',sort:'new',view:'cards'},DB.view.f||{});}
+function setF(k,v){exF()[k]=v;persist(true);drawExamList();}
+function nF(){const f=exF();return ['term','subject','teacher'].filter(k=>f[k]).length+(S.sy!==activeSY()?1:0);}
+function clearF(){const f=exF();f.q='';f.term='';f.subject='';f.teacher='';persist(true);home();}
+function uniq(a){return [...new Set(a.filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y)));}
+function examsShown(){
+  const f=exF(),q=f.q.trim().toLowerCase();
+  let l=S.exams.filter(x=>(!f.term||x.quarter===f.term)&&(!f.subject||x.subject===f.subject)&&(!f.teacher||x.teacher===f.teacher)&&
+    (!q||[x.title,x.subject,x.grade,x.quarter,x.teacher].join(' ').toLowerCase().includes(q)));
+  const by={new:(a,b)=>(b.updated||0)-(a.updated||0),old:(a,b)=>(a.updated||0)-(b.updated||0),title:(a,b)=>a.title.localeCompare(b.title),
+    subject:(a,b)=>(a.subject||'').localeCompare(b.subject||'')||a.title.localeCompare(b.title),date:(a,b)=>String(b.date||'').localeCompare(String(a.date||''))};
+  return l.sort(by[f.sort]||by.new);
+}
+function home(back){
+  nav('home');E=null;S.atHome=true;const f=exF(),has=S.exams.length>0;
+  const sel=(k,label,opts)=>opts.length>1||f[k]?`<select aria-label="${label}" onchange="setF('${k}',this.value)"><option value="">${label}</option>${opts.map(o=>`<option ${o===f[k]?'selected':''}>${esc(o)}</option>`).join('')}</select>`:'';
+  const recent=(DB.view.recent||[]).map(id=>S.exams.find(x=>x.id===id)).filter(Boolean).slice(0,4);
   const step=(i,c,t,d)=>`<div class="step"><div class="ic" style="background:${c}">${ico(ICON[i])}</div><div><b>${t}</b><span>${d}</span></div></div>`;
   $('#main').innerHTML=`${installCard()}
-    <section class="lead">
+    ${has?`<section class="minilead"><div><span class="kick">${APP.mean}</span><h2>Your exams <span class="pill">${S.exams.length}</span></h2></div><button class="btn pri" onclick="editExam()">＋ New exam</button></section>`
+    :`<section class="lead">
       <div><span class="kick">Scan-based Utility for Results and Interventions</span>
         <h1>Ang oras ng guro, para sa pagtuturo —<br><em>hindi sa manu-manong pagwawasto.</em></h1>
         <p>Check answer sheets with your phone camera, get the item analysis and least learned competencies from your Table of Specifications, and walk away with an intervention plan — even without internet.</p>
@@ -421,10 +466,38 @@ function home(){
       ${step('scan','#D4452F','3 · Scan','Point the camera, score instantly')}
       ${step('chart','#1F8A5B','4 · Reteach','Least learned + interventions')}
     </div>
-    <div class="sech"><h2>Your exams</h2><i></i>${S.exams.length?`<span class="pill">${S.exams.length}</span>`:''}</div>
-    ${syBar()}
-    ${cards?`<div class="grid">${cards}</div>`:`<div class="card empty">${artEmpty()}<h3 style="justify-content:center">No exams yet</h3><p class="muted">Create your first exam: set the number of items, the answer key and your Table of Specifications. Then print the answer sheet and start scanning.</p></div>`}
+    <div class="sech"><h2>Your exams</h2><i></i></div>`}
+    ${has?'':syBar()}
+    ${has?`<div class="extools">
+      <div class="tr"><div class="srch"><span>🔍</span><input id="exQ" type="search" placeholder="Search exams…" value="${esc(f.q)}" oninput="exF().q=this.value;persist(true);drawExamList()"></div>
+        <button class="fbtn${S.flOpen?' on':''}" onclick="S.flOpen=!S.flOpen;home()">⚙ Filters${nF()?` <b>${nF()}</b>`:''}</button>
+        <div class="vt"><button class="${f.view==='cards'?'on':''}" title="Cards" onclick="setF('view','cards');home()">▦</button><button class="${f.view==='list'?'on':''}" title="Compact list" onclick="setF('view','list');home()">☰</button></div></div>
+      <div class="fl${S.flOpen?' open':''}"><select aria-label="School year" onchange="setSY(this.value)">${allSY().map(y=>`<option ${y===S.sy?'selected':''} value="${y}">S.Y. ${y}${y===activeSY()?' (current)':''}</option>`).join('')}</select>${sel('term','All terms / tests',uniq(S.exams.map(x=>x.quarter)))}${sel('subject','All subjects',uniq(S.exams.map(x=>x.subject)))}${sel('teacher','All teachers',uniq(S.exams.map(x=>x.teacher)))}
+        <select aria-label="Sort" onchange="setF('sort',this.value)">${[['new','Recently changed'],['date','Exam date'],['subject','Subject'],['title','Title A–Z'],['old','Oldest first']].map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>Sort: ${l}</option>`).join('')}</select></div>
+    </div>
+    ${S.sy!==activeSY()?`<p style="margin:0 0 8px"><span class="pill a">Viewing S.Y. ${S.sy}</span> <a href="#" onclick="setSY('${activeSY()}');return false">Back to the current school year</a></p>`:''}
+    ${recent.length?`<div class="recent"><span>Recent:</span>${recent.map(x=>`<button onclick="openExam('${x.id}')" style="--tone:${tone(x.quarter)}"><i></i>${esc(x.title)} · ${esc(x.subject)}</button>`).join('')}</div>`:''}
+    <div id="exCount" class="muted" style="font-size:13px;margin:0 0 8px"></div><div id="exList"></div>`
+    :`<div class="card empty">${artEmpty()}<h3 style="justify-content:center">No exams yet</h3><p class="muted">Create your first exam: set the number of items, the answer key and your Table of Specifications. Then print the answer sheet and start scanning.</p></div>`}
     ${DB.sync.url?'':`<p class="muted" style="margin-top:14px">📴 SURI works without internet — everything you do is kept on this phone. To back it up and share it with the school's Google Sheet, add the sync link in <a href="#" onclick="settings();return false">Settings</a>.</p>`}`;
+  if(has)drawExamList();
+  if(back&&S.homeY)setTimeout(()=>window.scrollTo(0,S.homeY),0);
+}
+function drawExamList(){
+  const el=$('#exList');if(!el)return;const f=exF(),l=examsShown(),filt=f.q||f.term||f.subject||f.teacher;
+  $('#exCount').innerHTML=filt?`Showing <b>${l.length}</b> of ${S.exams.length} exams · <a href="#" onclick="clearF();return false">Clear filters</a>`:'';
+  if(!l.length){el.innerHTML=`<div class="card" style="text-align:center"><p class="muted">No exam matches. <a href="#" onclick="clearF();return false">Clear the search and filters</a></p></div>`;return;}
+  el.innerHTML=f.view==='list'?`<div class="exlist">${l.map(x=>`<button class="exrow" style="--tone:${tone(x.quarter)}" onclick="openExam('${x.id}')">
+      <i></i><span class="t"><b>${esc(x.title||'Untitled exam')}</b><span>${esc(x.subject)} · ${esc(x.grade)} · ${esc(x.teacher||'—')}</span></span>
+      <span class="q">${esc(x.quarter||'')}</span><span class="c">${S.counts[x.id]||0}<small>scanned</small></span><span class="go">›</span></button>`).join('')}</div>`
+    :`<div class="grid">${l.map(x=>`
+    <div class="card exam" style="--tone:${tone(x.quarter)}" onclick="openExam('${x.id}')">
+      <div class="band"><span>${esc(x.quarter||'Exam')}</span><span>${x.items} items</span></div>
+      <div class="in"><h3>${esc(x.title||'Untitled exam')}</h3>
+        <div class="meta">${esc(x.subject)} · ${esc(x.grade)}</div>
+        <div class="facts"><span>👤 ${esc(x.teacher||'—')}</span><span>📅 ${fmtDate(x.date)||'—'}</span></div>
+        <div class="foot"><span class="pill ${S.counts[x.id]?'g':''}">${S.counts[x.id]||0} sheets scanned</span><span style="color:var(--tone)">Open →</span></div></div>
+    </div>`).join('')}</div>`;
 }
 
 /* ---------------------------- Exam editor ---------------------------- */
@@ -520,13 +593,15 @@ async function saveDraft(){
 
 /* ----------------------------- Exam page ----------------------------- */
 async function openExam(id,tab){
+  if(S.atHome)S.homeY=window.scrollY;
+  DB.view=DB.view||{};DB.view.recent=[id].concat((DB.view.recent||[]).filter(x=>x!==id)).slice(0,6);try{localStorage.setItem(DB_KEY,JSON.stringify(DB));}catch(e){}
   nav('home');E=S.exams.find(x=>x.id===id);S.tab=tab||'scan';S.fsec='';
   refresh();drawExam();
 }
 function drawExam(){
   const miss=E.key.split('').filter(c=>c==='_').length;
   $('#main').innerHTML=`
-    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" onclick="home()">← All exams</button></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" onclick="home(true)">← All exams</button></div>
     <div class="hero xhead" style="--tone:${tone(E.quarter)}"><div><span class="pill">${esc(E.quarter)}</span><h2 style="margin-top:6px">${esc(E.title)}</h2>
       <div class="muted">${esc(E.subject)} · ${esc(E.grade)} · ${E.items} items · ${esc(E.teacher)} · ${fmtDate(E.date)}</div></div>
       <div class="row"><button class="btn dark" onclick="printSheet()">🖨 Print answer sheet</button><button class="btn" onclick="editExam('${E.id}')">Edit</button><button class="btn ghost" onclick="delExam()">Delete</button></div></div>
@@ -1213,8 +1288,13 @@ function rmSeal(k){delete DB.settings[k];DB.settings[k]='';touch(DB.settings);pe
 function saveSet(){const before=activeSY();document.querySelectorAll('[data-k]').forEach(e=>DB.settings[e.dataset.k]=e.value.trim());DB.settings.schoolYear=normSY(DB.settings.schoolYear)||DB.settings.schoolYear;if(activeSY()!==before)DB.view.sy='';touch(DB.settings);if($('#syUrl')){DB.sync.url=$('#syUrl').value.trim();DB.sync.code=$('#syCode').value.trim();}persist(true);toast('Saved.');if(DB.sync.url)sync(true);}
 
 /* -------------------------------- Boot -------------------------------- */
+function setHH(){const t=document.querySelector&&document.querySelector('.top');if(t&&t.offsetHeight&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');}
+if(typeof addEventListener!=='undefined'){
+  addEventListener('resize',setHH);
+  addEventListener('scroll',()=>{const b=document.getElementById&&document.getElementById('toTop');if(b)b.classList.toggle('on',window.scrollY>700);},{passive:true});
+}
 if(typeof localStorage!=='undefined'){
-  DB=loadDB();refresh();home();paintSync();
+  DB=loadDB();refresh();home();paintSync();setHH();
   addEventListener('online',()=>{paintSync();sync(false);});addEventListener('offline',paintSync);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
