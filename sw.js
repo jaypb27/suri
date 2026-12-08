@@ -1,6 +1,6 @@
 /* SURI service worker — keeps the app available without internet.
    Change the version below whenever you upload a new index.html. */
-const CACHE = 'sipat-v12';
+const CACHE = 'sipat-v13';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
